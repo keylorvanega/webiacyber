@@ -58,3 +58,17 @@ Un alojamiento estático puede servir todo el contenido de `public/`. Para recib
 ## Pruebas
 
 `npm test` inicia un servidor con una base temporal, recorre los enlaces internos y verifica las validaciones y el guardado del formulario con y sin JavaScript.
+
+## GitHub Pages sin dominio personalizado
+
+La versión de GitHub Pages publica HTML, CSS, JavaScript, fuentes e imágenes. GitHub Pages no ejecuta Node.js ni SQLite. En esa publicación, Contacto muestra un aviso de disponibilidad pendiente y no solicita ni guarda datos. Para habilitar consultas, debe integrarse un servicio de formularios o un backend y actualizarse la política correspondiente.
+
+La dirección prevista es https://keylorvanega.github.io/webiacyber/. La publicación prepara las rutas con ese subdirectorio y conserva los originales editables en `public/`.
+
+1. En GitHub, haga público `keylorvanega/webiacyber` desde Settings → General → Danger Zone → Change repository visibility para utilizar Pages con el plan gratuito.
+2. En Settings → Pages, seleccione Deploy from a branch, rama `gh-pages`, carpeta `/ (root)`, y guarde.
+3. Espere a que finalice el despliegue que muestra GitHub Pages antes de comprobar su dirección.
+
+La rama `gh-pages` contiene exclusivamente los archivos estáticos. Para actualizarla después de editar el sitio, ejecute `npm run deploy:pages` con acceso de escritura a GitHub. Este comando copia los HTML existentes, adapta las rutas al subdirectorio, desactiva el formulario para el alojamiento estático y envía la publicación. No utiliza plantillas para redactar ni construir las páginas.
+
+`npm run pages:prepare` permite preparar la carpeta ignorada `.pages/` sin enviarla a GitHub. `npm test` verifica también esta versión y sus enlaces.
