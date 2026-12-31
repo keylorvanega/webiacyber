@@ -3,17 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.13" },
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
-    "build": "node build.js",
-    "dev": "node --watch --watch-path=src --watch-path=public --watch-path=server.js --watch-path=inbox.js --watch-path=build.js server.js",
+    "dev": "node --watch --watch-path=server.js --watch-path=inbox.js server.js",
     "start": "node server.js",
     "consultas": "node consultas.js",
     "test": "node --test"
-  },
-  "dependencies": {
-    "@fontsource-variable/dm-sans": "6.0.2",
-    "@fontsource-variable/montserrat": "6.0.2",
-    "@fontsource/ibm-plex-mono": "6.0.2"
   }
 }

@@ -1,11 +1,22 @@
-import './build.js'
 import { createServer } from 'node:http'
-import { readFileSync, readdirSync } from 'node:fs'
-import { extname, join } from 'node:path'
+import { readFileSync, statSync } from 'node:fs'
+import { extname, resolve, sep } from 'node:path'
 import { inbox } from './inbox.js'
 
 const save = inbox()
-const files = new Map()
+const publicRoot = resolve('public')
+
+// Solo se sirven archivos de public/. Los cambios se leen en cada petición.
+function publicFile(path) {
+  const file = resolve(publicRoot, '.' + path)
+  if (!file.startsWith(publicRoot + sep)) return null
+  try {
+    if (!statSync(file).isFile() || !Object.hasOwn(types, extname(file))) return null
+    return { type: types[extname(file)], bytes: readFileSync(file) }
+  } catch {
+    return null
+  }
+}
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css',
@@ -13,14 +24,6 @@ const types = {
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
   '.txt': 'text/plain; charset=utf-8',
-}
-for (const file of readdirSync('dist', { recursive: true, withFileTypes: true })) {
-  if (!file.isFile() || !Object.hasOwn(types, extname(file.name))) continue
-  const path = join(file.parentPath, file.name)
-  files.set('/' + path.slice(5).replaceAll('\\', '/'), {
-    type: types[extname(path)],
-    bytes: readFileSync(path),
-  })
 }
 
 const requests = new Map()
@@ -70,11 +73,11 @@ const server = createServer(async (req, res) => {
       return await submit(req, res)
     }
     if (!['GET', 'HEAD'].includes(req.method)) return res.writeHead(405).end()
-    if (!path.endsWith('/') && files.has(path + '/index.html')) {
+    if (!path.endsWith('/') && publicFile(path + '/index.html')) {
       return res.writeHead(308, { Location: req.url.replace(path, path + '/') }).end()
     }
-    const file = files.get(path.endsWith('/') ? path + 'index.html' : path)
-    const data = file || files.get('/404/index.html')
+    const file = publicFile(path.endsWith('/') ? path + 'index.html' : path)
+    const data = file || publicFile('/404/index.html')
     res.writeHead(file ? 200 : 404, { 'Content-Type': data.type, 'Content-Length': data.bytes.length })
     res.end(req.method === 'HEAD' ? undefined : data.bytes)
   } catch {

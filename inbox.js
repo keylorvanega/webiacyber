@@ -1,10 +1,9 @@
 import { DatabaseSync } from 'node:sqlite'
 import { mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
-import { services } from './src/services.js'
 
 export const dbFile = resolve(process.env.WEBIA_DATA || '.data', 'consultas.sqlite')
-const interests = new Set(['general', ...services.map((s) => s.id)])
+const interests = new Set(['general', 'consultoria', 'automatizacion', 'implementacion', 'formacion'])
 
 export function inbox() {
   mkdirSync(dirname(dbFile), { recursive: true, mode: 0o700 })

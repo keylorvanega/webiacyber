@@ -1,34 +1,60 @@
 # WebIA Cyber
 
-Sitio en español para un laboratorio de inteligencia artificial. La portada, Soluciones, Sobre nosotros, Contacto y Blog son páginas HTML independientes. Cada uno de los doce artículos tiene una dirección propia. El sitio incluye un servidor de Node.js para recibir las consultas.
+Sitio web tradicional en HTML, CSS y JavaScript. Las páginas están escritas completas en archivos HTML y se editan directamente. No hay plantillas ni paso de compilación.
 
-## Ejecutar el proyecto
+## Estructura
 
-Use Node.js 24 LTS y npm. Desde la carpeta del proyecto ejecute lo siguiente.
-
-```sh
-npm ci
-npm run dev
+```text
+public/                         Carpeta pública del sitio
+├── index.html                  Inicio
+├── soluciones/index.html       Soluciones
+├── sobre-nosotros/index.html   Sobre nosotros
+├── contacto/index.html         Formulario de contacto
+├── blog/index.html             Buscador y listado de artículos
+├── blog/<articulo>/index.html  Los 12 artículos completos
+├── privacidad/index.html       Política de privacidad
+├── gracias/index.html          Confirmación del formulario
+├── 404/index.html              Página de error
+├── css/site.css                Diseño y estilos para móvil
+├── js/site.js                  Menú, filtros, búsqueda y formulario
+├── img/                        Ilustraciones SVG y marca
+└── fonts/                      Fuentes locales y licencias
+server.js                       Servidor de archivos y recepción del formulario
+inbox.js                        Validación y almacenamiento en SQLite
+consultas.js                    Consulta de mensajes desde una terminal privada
+test/site.test.js               Pruebas de navegación y contacto
 ```
 
-El servidor utiliza el puerto 3000 y regenera el sitio al cambiar las plantillas o los recursos. Para un arranque sin vigilancia de archivos, use `npm start`. Se pueden ajustar `HOST` y `PORT`. Las tipografías y las ilustraciones se sirven localmente.
+Los directorios con `index.html` conservan las direcciones existentes, como `/soluciones/` y `/blog/primer-proyecto-ia/`.
 
-## Verificar cambios
+## Ejecutar
 
-- `npm run build` genera los documentos y recursos en `dist/`.
-- `npm test` arranca un servidor aislado con una base temporal, recorre los enlaces internos y verifica el registro de las consultas con y sin JavaScript.
+Use Node.js 24 LTS. El proyecto no tiene dependencias npm externas. Desde la carpeta del repositorio, ejecute lo siguiente.
 
-## Recibir y consultar mensajes
+```sh
+npm start
+```
 
-El formulario envía los datos a `POST /api/contacto`. El servidor guarda cada consulta en SQLite y confirma la recepción después de escribirla. Para revisar los mensajes ejecute `npm run consultas` en una terminal privada del mismo servidor. El comando muestra datos personales. No hay notificaciones por correo configuradas.
+El servidor utiliza el puerto 3000 y sirve únicamente la carpeta `public/`. Puede ajustar `HOST` y `PORT`. Los cambios en HTML, CSS y JavaScript se ven al actualizar el navegador, sin generar archivos ni reiniciar el servidor. `npm run dev` también reinicia el servidor al modificar su código o el del formulario.
 
-Por defecto, la base está en `.data/consultas.sqlite`. Para publicar el sitio completo ejecute `npm start` detrás de HTTPS y configure `WEBIA_DATA` con la ruta de una carpeta privada y persistente fuera de `dist/`. Las copias de seguridad y el plazo de conservación se administran en el alojamiento. Un alojamiento de archivos estáticos por sí solo no ejecuta el formulario.
+Para revisar solo las páginas en un servidor estático puede servir la carpeta `public/`, por ejemplo con `python -m http.server 3000 --directory public`. En ese modo el envío del formulario requiere conectar un servidor que atienda `/api/contacto`. Abrir un HTML con doble clic no resuelve las rutas que empiezan con `/`, por lo que se recomienda un servidor local.
 
-## Editar contenidos
+## Editar
 
-- `src/articulos/` contiene las guías en español. Cada archivo empieza con el título y la categoría, seguidos de la descripción, la introducción y los apartados con encabezados de nivel dos.
-- `src/services.js` contiene las descripciones de servicios y los ejemplos. `src/company.js` incluye la metodología y las preguntas frecuentes.
-- `src/layout.js` comparte la navegación y el pie de página. `src/home.js` y `src/diagram.js` forman la portada. Las ilustraciones del blog se dibujan en `src/art.js`.
-- `public/site.css` contiene los colores, márgenes y estilos adaptables. `public/site.js` controla el menú móvil, la búsqueda y el formulario.
+Abra el HTML de la página que desea cambiar. Los textos y encabezados de cada artículo se encuentran en `public/blog/<articulo>/index.html`. Mantenga sincronizadas sus tarjetas en `public/blog/index.html` y, cuando corresponda, en la portada.
 
-Antes de publicar, revise los textos de marca, la política de privacidad y el procedimiento de respuesta a las consultas con la persona responsable de la empresa.
+La cabecera y el pie se encuentran escritos en cada página. Para un cambio compartido, actualice todas las páginas mediante buscar y reemplazar en el editor. Conserve los enlaces y los identificadores que usan el buscador y el formulario.
+
+Las ilustraciones, fuentes y estilos se sirven localmente. Las licencias de las fuentes están en `public/fonts/`.
+
+## Consultas y alojamiento
+
+El formulario envía sus datos a `POST /api/contacto`. El servidor valida la información, la guarda en SQLite y después confirma la recepción. Para revisar los mensajes ejecute `npm run consultas` en una terminal privada del servidor. No hay notificaciones por correo configuradas.
+
+La base se guarda en `.data/consultas.sqlite`. Para publicar con el formulario, ejecute `npm start` detrás de HTTPS y configure `WEBIA_DATA` con una carpeta privada y persistente. Mantenga copias de seguridad y un procedimiento de respuesta y eliminación de datos. La carpeta `.data/` debe permanecer fuera de `public/` y de GitHub.
+
+Un alojamiento estático puede servir todo el contenido de `public/`. Para recibir consultas en él necesitará un servicio o backend compatible. Revise la política de privacidad y los textos de marca antes de publicar.
+
+## Pruebas
+
+`npm test` inicia un servidor con una base temporal, recorre los enlaces internos y verifica las validaciones y el guardado del formulario con y sin JavaScript.
